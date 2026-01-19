@@ -1,0 +1,27 @@
+name: Ray MLOps Training
+
+on:
+  push:
+    paths:
+      - "train/**"
+      - "Dockerfile"
+      - "requirements.txt"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build Docker image
+      run: docker build -t ray-mlops-train .
+
+    - name: Run training
+      run: |
+        docker run \
+          --network host \
+          -e MLFLOW_TRACKING_URI=${{ secrets.MLFLOW_TRACKING_URI }} \
+          -e AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }} \
+          -e AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }} \
+          ray-mlops-train
